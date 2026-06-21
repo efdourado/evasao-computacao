@@ -5,10 +5,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
-HISTORICO = ROOT / "data" / "processed" / "historico"
+PIPELINE = ROOT / "data" / "processed" / ".pipeline"
 
-BASE_CURSOS = HISTORICO / "computacao_historico_cursos_comparavel.csv"
-SAIDA_ALUNOS = HISTORICO / "alunos_computacao_quantitativo.csv"
+BASE_CURSOS = PIPELINE / "cursos_comparavel.csv"
+SAIDA_ALUNOS = PIPELINE / "situacao_academica.csv"
 
 CHAVE_CURSO = ["NU_ANO_CENSO", "CO_IES", "CO_CURSO"]
 DELIMITADORES_CANDIDATOS = [";", "|", ",", "\t"]
@@ -202,11 +202,11 @@ def processar_ano_aluno(ano, cursos_validos):
 
 def main():
     if not BASE_CURSOS.exists():
-        print(f"Base comparavel nao encontrada: {BASE_CURSOS}")
-        print("Execute primeiro: .venv/bin/python scripts/08_validar_historico.py")
-        return
+        raise FileNotFoundError(
+            "Base comparavel nao encontrada. Execute criar_base_comparavel.py."
+        )
 
-    HISTORICO.mkdir(parents=True, exist_ok=True)
+    PIPELINE.mkdir(parents=True, exist_ok=True)
     cursos = pd.read_csv(BASE_CURSOS, sep=";", encoding="utf-8-sig", dtype=str)
     cursos_validos = cursos[CHAVE_CURSO].dropna().drop_duplicates()
     normalizar_chaves(cursos_validos, CHAVE_CURSO)
@@ -231,7 +231,7 @@ def main():
     )
     base_alunos.to_csv(SAIDA_ALUNOS, sep=";", index=False, encoding="utf-8-sig")
 
-    print("Base quantitativa de alunos gerada:")
+    print("Situacao academica consolidada:")
     print(SAIDA_ALUNOS)
     print(base_alunos.groupby("NU_ANO_CENSO")["CO_CURSO"].count())
 

@@ -6,10 +6,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
-OUT = PROCESSED / "historico"
+OUT = PROCESSED / ".pipeline"
 
-SAIDA_BASE = OUT / "computacao_historico_cursos.csv"
-SAIDA_RESUMO_ANO = OUT / "resumo_historico_por_ano.csv"
+SAIDA_BASE = OUT / "cursos_expandida.csv"
 
 DELIMITADORES_CANDIDATOS = [";", "|", ",", "\t"]
 ROTULO_ENGENHARIA_COMPUTACAO = "0714E04"
@@ -603,30 +602,6 @@ def processar_ano_ocde_2017():
     return finalizar(base)
 
 
-def gerar_resumo(base):
-    def soma_minima(serie):
-        return serie.sum(min_count=1)
-
-    resumo = (
-        base.groupby("NU_ANO_CENSO", dropna=False)
-        .agg(
-            QT_REGISTROS=("CO_CURSO", "size"),
-            QT_CURSOS_DISTINTOS=("CO_CURSO", "nunique"),
-            QT_IES_DISTINTAS=("CO_IES", "nunique"),
-            QT_REGISTROS_MAPA_MUNICIPAL=("IN_USAR_MAPA_MUNICIPAL", "sum"),
-            **{col: (col, soma_minima) for col in NUMERICAS},
-        )
-        .reset_index()
-        .sort_values("NU_ANO_CENSO")
-    )
-
-    resumo["TX_DESVINCULADO_SOBRE_MAT"] = (
-        resumo["QT_SIT_DESVINCULADO"] / resumo["QT_MAT"]
-    ).where(resumo["QT_MAT"] > 0)
-
-    return resumo
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -661,15 +636,9 @@ def main():
     base = pd.concat(partes_validas, ignore_index=True)
     base.to_csv(SAIDA_BASE, sep=";", index=False, encoding="utf-8-sig")
 
-    resumo = gerar_resumo(base)
-    resumo.to_csv(SAIDA_RESUMO_ANO, sep=";", index=False, encoding="utf-8-sig")
-
-    print("Base histórica gerada:")
+    print("Cursos consolidados:")
     print(SAIDA_BASE)
     print(base.shape)
-    print("\nResumo por ano:")
-    print(SAIDA_RESUMO_ANO)
-    print(resumo)
 
 
 if __name__ == "__main__":
