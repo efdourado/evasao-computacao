@@ -1,10 +1,15 @@
-# Curadoria e inconsistências
+# Etapa 2: curadoria e inconsistências
 
-Guia prático para quem vai montar uma consulta, um gráfico ou um filtro em cima
-das planilhas oficiais. Cada item abaixo diz o que foi encontrado, mostra um
-exemplo real (sem precisar abrir a planilha) e recomenda o que fazer. O recorte
-e os valores oficiais não foram alterados por esta curadoria; toda observação
-fica registrada como nota, não como correção.
+Segunda etapa do fluxo. Examina o recorte da [etapa 1](01_recorte.md) em busca
+de valores, classificações e distribuições suspeitos. Cada item abaixo diz o que
+foi encontrado, mostra um exemplo real (sem precisar abrir a planilha) e indica
+a flag que o registra. O recorte e os valores oficiais não foram alterados;
+toda observação fica registrada como nota, não como correção.
+
+Este documento descreve o que existe nos dados. **O que fazer com cada achado em
+cada análise está decidido na [etapa 3, o manual de uso](03_manual_de_uso.md)**,
+que transforma os achados em flags e define quando um registro é sinalizado ou
+excluído de uma análise.
 
 A chave de identificação usada em todo o documento é **ano + IES + curso**
 (`CO_CURSO` sozinho não identifica uma categoria — é só o código de uma oferta
@@ -21,21 +26,25 @@ número em anos que não se sobrepõem, como no item 3.2).
 
 ## Resumo por tema
 
-| Tema | Nível | Onde afeta |
-| --- | --- | --- |
-| Vagas/inscritos de EaD só na linha nacional | Estrutural | Mapas de vagas/inscritos por município |
-| "Taxa de evasão" pronta não existe | Estrutural | Qualquer indicador de evasão |
-| Grão diferente entre principal e expandida | Estrutural | Contagem de cursos vs. mapas |
-| Vagas repetidas entre cursos da mesma IES | Suspeito | Somas/comparações de `QT_VG_TOTAL` |
-| Inscritos idênticos a vagas ou a ingressantes | Suspeito | Qualquer uso de `QT_INSCRITO_TOTAL` |
-| Matrícula cai a zero, ou zerada com ingresso positivo | Suspeito | Séries históricas por curso |
-| Concentração ou vazio territorial atípico em EaD | Suspeito | Mapas municipais |
-| Nome do curso não bate com o rótulo de área | Suspeito | Agrupamento por tipo de curso |
-| Rótulo "em processo de definição" (2024) | Suspeito | Classificação de cursos de 2024 |
-| Grafia do nome muda ao longo dos anos | Baixo impacto | Nenhuma, se usar `CO_CURSO` para juntar anos |
-| Código de curso reaparece em outra IES | Baixo impacto | Histórico de série ligado só por `CO_CURSO` |
-| Rótulo de área muda de descrição entre anos | Baixo impacto | Agrupamento por rótulo em janelas longas |
-| Sigla da IES ausente | Baixo impacto | Nenhuma; `CO_IES`/`NO_IES` já identificam a instituição |
+| Tema | Nível | Flag na etapa 3 | Onde afeta |
+| --- | --- | --- | --- |
+| Vagas/inscritos de EaD só na linha nacional | Estrutural | tratamento fixo | Mapas de vagas/inscritos por município |
+| "Taxa de evasão" pronta não existe | Estrutural | tratamento fixo | Qualquer indicador de evasão |
+| Grão diferente entre principal e expandida | Estrutural | tratamento fixo | Contagem de cursos vs. mapas |
+| Anos com estrutura diferente (2017 a 2019) | Estrutural | `FL_PROXY_OCDE_2017`, `FL_EAD_SEM_TERRITORIO` | Classificação de 2017 e mapas de EaD |
+| Vagas repetidas entre cursos da mesma IES | Suspeito | `FL_VAGAS_REPETIDAS`, `FL_VAGAS_IES_ANO_SUSPEITO` | Somas/comparações de `QT_VG_TOTAL` |
+| Inscritos idênticos a vagas ou a ingressantes | Suspeito | `FL_INSCRITO_IGUAL` | Qualquer uso de `QT_INSCRITO_TOTAL` |
+| Inscritos zerados | Suspeito | `FL_INSCRITO_ZERO` | Médias e comparações de demanda |
+| Matrícula cai a zero, ou zerada com ingresso positivo | Suspeito | `FL_MAT_CAI_A_ZERO`, `FL_MAT_ZERO_COM_ING`, `FL_ZERO_LACUNA_50`, `FL_SALTO_MAT` | Séries históricas por curso e situações acadêmicas |
+| Concentração ou vazio territorial atípico em EaD | Suspeito | `FL_EAD_DISTRIB_ATIPICA`, `FL_MUDANCA_DISTRIBUICAO` | Mapas municipais |
+| Nome do curso não bate com o rótulo de área | Suspeito | `FL_NOME_ROTULO_DIVERGENTE` | Agrupamento por tipo de curso |
+| Rótulo "em processo de definição" (2024) | Suspeito | `FL_ROTULO_EM_DEFINICAO` | Classificação de cursos de 2024 |
+| Cursos sem atividade, de baixa atividade e interdisciplinares | Baixo impacto | `FL_TUDO_ZERO`, `FL_BAIXA_ATIVIDADE`, `FL_INTERDISCIPLINAR` | Contagem de cursos |
+| Municípios zerados em EaD, regra ampla | Baixo impacto | `FL_EAD_MUNICIPIOS_ZERADOS_AMPLA`, `FL_EAD_TODOS_MUN_ZERO`, `FL_MUN_ZERO_3_ANOS` | Mapas e contagem de municípios |
+| Grafia do nome muda ao longo dos anos | Baixo impacto | sem flag | Nenhuma, se usar `CO_CURSO` para juntar anos |
+| Código de curso reaparece em outra IES | Baixo impacto | `FL_CO_CURSO_EM_VARIAS_IES` | Histórico de série ligado só por `CO_CURSO` |
+| Rótulo de área muda de descrição entre anos | Baixo impacto | `FL_ROTULO_MUDA_NA_SERIE` | Agrupamento por rótulo em janelas longas |
+| Sigla da IES ausente | Baixo impacto | sem flag | Nenhuma; `CO_IES`/`NO_IES` já identificam a instituição |
 
 ---
 
@@ -75,7 +84,7 @@ naquele mesmo ano. Isso não é impossível nem é erro: mostra que as duas
 grandezas contam populações diferentes.
 
 **Observação prática:** por isso a razão foi retirada das planilhas oficiais
-(detalhes em [Validação e qualidade](03_validacao_qualidade.md)). Os campos
+(detalhes em [etapa 1](01_recorte.md)). Os campos
 `QT_SIT_DESVINCULADO`, `QT_SIT_TRANCADA` e `QT_MAT` continuam disponíveis
 separadamente; qualquer indicador de evasão precisa de uma definição de
 coorte (acompanhar quem entrou junto ao longo dos anos), que ainda não foi
@@ -96,6 +105,24 @@ para distribuir uma métrica já territorializável (`QT_ING`, `QT_MAT`,
 `QT_CONC`) num mapa, relacionando as duas por `NU_ANO_CENSO + CO_IES +
 CO_CURSO`. Contar linhas da expandida infla artificialmente o número de
 cursos.
+
+### 1.4 Anos com estrutura diferente
+
+Três períodos têm estrutura própria e não são comparáveis linha a linha com o resto.
+
+- **2017 usa classificação OCDE, não CINE.** O recorte aproxima o universo de Computação
+  pelo código OCDE 523E04, de Engenharia de Computação, e por isso 269 cursos entram por
+  aproximação: 229 chamados Engenharia de Computação, 36 Engenharia de Software e 4
+  relacionados. Além disso, 2017 não tem `QT_INSCRITO_TOTAL`.
+- **EaD de 2017 a 2019 não tem linha municipal.** O Censo desses anos informa só o total
+  nacional de cada curso. São 640 curso-anos e 3,7% das matrículas de toda a série.
+- **As situações acadêmicas de 2017 a 2019** vêm do arquivo de aluno e só existem na
+  planilha principal.
+
+**Observação prática:** isso é estrutural, não erro. Um mapa municipal de EaD cobre
+quase 100% das matrículas em 2009 a 2016 e de 2020 em diante, mas fica vazio de 2017 a
+2019. Comparações que cruzam 2016 e 2017, ou 2019 e 2020, precisam avisar a quebra. Lista de 2017 em
+[`12_proxy_ocde_2017.csv`](../data/processed/curadoria/12_proxy_ocde_2017.csv).
 
 ---
 
@@ -191,6 +218,14 @@ um ano para o outro de forma abrupta, ou ficar concentrada quase toda num
   matrícula no maior município — isso é distribuição ampla normal, não
   concentração.
 
+Duas regras detectam esse padrão, e só uma é estreita o bastante para justificar
+exclusão. A **regra estreita** (extrato 10) exige pelo menos 5 municípios e marca o
+curso quando 60% ou mais deles estão zerados, ou quando 90% ou mais da matrícula está
+no maior município: 220 curso-anos, 0,5% das matrículas. A **regra ampla** (extrato
+13) marca EaD com 50% ou mais dos municípios zerados, ou 50 ou mais zerados: 560
+curso-anos, 9,7% das matrículas. Ela pega cursos grandes e normais, como o ADS do
+Leonardo da Vinci citado acima, e por isso é só informativa.
+
 **Observação prática:** isso é relativamente inconsistente porque uma IES às
 vezes lança a matrícula real só no polo-sede e mantém os demais municípios
 "cadastrados" sem atualizar, ou reorganiza os polos de um ano para o outro
@@ -198,12 +233,12 @@ sem que o Censo distinga reorganização de erro de preenchimento. O total do
 curso (declarado na principal) continua confiável; **a distribuição
 municipal, não**, nesses casos específicos. Evite comparações município a
 município aqui sem checar o padrão primeiro; os critérios usados para marcar
-esses casos estão na seção 4. Lista completa (79 casos de concentração, 560
-de muitos municípios zerados, 34 mudanças bruscas de distribuição) nos
-extratos
-[`10`](../data/processed/curadoria/10_ead_distribuicao_municipal_atipica.csv),
-[`13`](../data/processed/curadoria/13_vistoria_casos.csv) e
-[`17`](../data/processed/curadoria/17_mudancas_distribuicao.csv).
+esses casos estão na seção 4. Listas em
+[`10`](../data/processed/curadoria/10_ead_distribuicao_municipal_atipica.csv)
+para a regra estreita, [`13`](../data/processed/curadoria/13_vistoria_casos.csv)
+para a ampla e para as 34 mudanças bruscas, e
+[`17`](../data/processed/curadoria/17_mudancas_distribuicao.csv) para o detalhe
+dessas mudanças.
 
 ### 2.5 Nome do curso não bate com o rótulo de área
 
@@ -248,6 +283,23 @@ tratando esses cursos como Computação/TIC (é por isso que entram no recorte),
 mas não os agrupe com convicção dentro de uma subárea específica em 2024.
 Lista completa nos casos `classificacao_em_definicao` de
 [`13_vistoria_casos.csv`](../data/processed/curadoria/13_vistoria_casos.csv).
+
+### 2.7 Inscritos zerados
+
+`QT_INSCRITO_TOTAL` igual a zero aparece em 4.333 curso-anos fora de 2017, cerca de
+10% das linhas em todos os anos, entre 213 e 374 por ano. Em 389 deles há ingressantes
+positivos. O INEP conta como inscrito quem participa de processo seletivo, e existem
+outras formas de ingresso, então o zero não é impossível. Mas o dado não separa um
+zero real de um campo não informado.
+
+**Exemplo:** Faculdade de Tecnologia Anchieta, Gestão da Tecnologia da Informação,
+2011: 200 vagas, 0 inscritos, 237 ingressantes e 542 matrículas.
+
+**Observação prática:** isso é relativamente inconsistente porque um curso com 237
+ingressantes dificilmente teve zero candidatos, e o padrão constante ao longo dos anos
+sugere campo em branco preenchido como zero. Zeros não devem entrar em médias de
+demanda nem em comparações de procura. Lista completa em
+[`18_inscritos_zerados.csv`](../data/processed/curadoria/18_inscritos_zerados.csv).
 
 ---
 
@@ -302,6 +354,21 @@ vários anos. Lista completa em
 identificar a instituição, porque `CO_IES` e `NO_IES` estão sempre presentes;
 a sigla é um campo opcional do Censo.
 
+### 3.5 Cursos sem atividade, de baixa atividade e interdisciplinares
+
+54 curso-anos têm as nove métricas iguais a zero: o curso consta no Censo, mas sem vaga,
+inscrito, ingressante, matrícula ou concluinte. Outras 228 linhas pertencem a séries de
+baixa atividade: cursos com pelo menos 3 anos na base, metade ou mais deles sem matrícula
+e menos de 20 matrículas no total. Cerca de 80% são tecnólogos e a maior parte é presencial,
+presentes em todos os anos da série. E 11 registros são cursos interdisciplinares
+de graduação da área 6, que não usam "ABI" no nome e por isso foram mantidos no recorte.
+
+**Observação prática:** nada disso muda totais de matrícula. Muda a contagem de cursos:
+quem quiser contar só cursos em atividade deve filtrar também `QT_MAT` maior que zero.
+Listas em [`07`](../data/processed/curadoria/07_linhas_tudo_zero.csv),
+[`08`](../data/processed/curadoria/08_series_baixa_atividade.csv) e
+[`09`](../data/processed/curadoria/09_cursos_interdisciplinares.csv).
+
 ---
 
 ## 4. O que já foi conferido e está limpo
@@ -352,6 +419,7 @@ planilhas oficiais:
 | Arquivo | Conteúdo |
 | --- | --- |
 | `01` a `12` | Nomes/rótulos, mudanças históricas, códigos/IES, valores repetidos, contradições estruturais, zeros, baixa atividade, interdisciplinaridade, distribuição EaD, disponibilidade e proxy OCDE de 2017 |
+| [`18_inscritos_zerados.csv`](../data/processed/curadoria/18_inscritos_zerados.csv) | Curso-anos com inscritos igual a zero, com indicação de ingressantes positivos |
 | [`13_vistoria_casos.csv`](../data/processed/curadoria/13_vistoria_casos.csv) | Cada ocorrência com chave, regra, evidência e status |
 | [`14_vistoria_cobertura.csv`](../data/processed/curadoria/14_vistoria_cobertura.csv) | Quantidade por regra, incluindo as regras sem nenhuma ocorrência (seção 4) |
 | [`15_conferencia_fonte.csv`](../data/processed/curadoria/15_conferencia_fonte.csv) | Comparação com o arquivo bruto do INEP, por município/dimensão |
@@ -364,6 +432,9 @@ ano + IES + curso — a maioria concentrada nas categorias já descritas nas
 seções 2 e 3. São indícios para revisão, não erros comprovados; a checagem
 por regra não substitui uma conferência manual de todas as linhas.
 
-Os CSVs são recriados a cada execução; o texto deste documento é mantido à
-parte e só muda quando alguém o edita. Passo a passo completo em
-[Pipeline e reprodução](02_pipeline_e_reproducao.md).
+Os CSVs são recriados a cada execução e sobrescrevem edições manuais feitas neles; o
+texto deste documento é mantido à parte e só muda quando alguém o edita.
+
+**Próxima etapa:** as decisões sobre como cada achado afeta cada análise estão no
+[manual de uso](03_manual_de_uso.md). Passo a passo completo em
+[etapa 1](01_recorte.md).

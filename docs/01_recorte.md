@@ -1,6 +1,17 @@
-# Visão geral da base oficial
+# Etapa 1: dados do INEP e recorte
 
-## Objetivo
+O projeto segue um fluxo em três etapas, cada uma com um documento:
+
+| Etapa | O que faz | Documento |
+| --- | --- | --- |
+| 1. Recorte | Pega os microdados do INEP e seleciona os cursos de Computação/TIC | este documento |
+| 2. Curadoria | Examina o recorte em busca de valores e classificações suspeitos | [02_curadoria.md](02_curadoria.md) |
+| 3. Manual de uso | Decide como cada achado afeta cada análise e entrega tabelas prontas com flags | [03_manual_de_uso.md](03_manual_de_uso.md) |
+
+Este documento cobre a etapa 1: de onde vêm os dados, quais regras definem o
+recorte, como são as planilhas oficiais, como validá-las e como reproduzir tudo.
+
+## Objetivo e fonte
 
 O projeto organiza os Microdados do Censo da Educação Superior do INEP em uma base histórica de cursos de Computação/TIC, instituições e indicadores acadêmicos.
 
@@ -41,7 +52,7 @@ eles têm área geral de Computação/TIC e nome próprio (não usam "ABI" nem
 "Área Básica de Ingresso"), então não se encaixam na regra de exclusão. A
 vistoria atual preserva essa decisão de escopo, sem ampliar ou reduzir
 novamente o recorte; achados sobre a confiabilidade dos valores dentro do
-recorte já definido estão na [curadoria](04_curadoria_e_inconsistencias.md).
+recorte já definido estão na [curadoria](02_curadoria.md).
 
 ### Onde conferir
 
@@ -176,7 +187,7 @@ Integrar 1995-2008 exigiria uma etapa própria:
 
 Assim, 2009 é o início da série oficial atual. Os anos anteriores não foram considerados equivalentes automaticamente.
 
-## As três planilhas finais
+## As planilhas do recorte
 
 ### Planilha principal
 
@@ -225,4 +236,223 @@ As situações acadêmicas vêm de:
 | 2017-2019 | arquivos grandes de aluno |
 | 2020-2024 | cadastro de cursos |
 
-Esses dados ainda não formam uma taxa definitiva de evasão. A antiga razão `desvinculados/matrículas` foi retirada da planilha oficial porque compara um fluxo anual com um estoque e pode produzir valores acima de 1. Permanecem os valores originais para uma definição metodológica posterior.
+Esses dados ainda não formam uma taxa definitiva de evasão. A antiga razão `desvinculados/matrículas` foi retirada da planilha oficial porque compara um fluxo anual com um estoque e pode produzir valores acima de 1. Permanecem os valores originais para uma definição metodológica posterior. O uso desses campos nas análises está fixado no [manual de uso](03_manual_de_uso.md).
+
+## Validação estrutural
+
+A validação estrutural é executada ao fim do recorte ou isoladamente com:
+
+```bash
+.venv/bin/python scripts/validar_planilhas_oficiais.py
+```
+
+### Saídas
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `resumo_validacao.csv` | status geral, dimensões das bases e contagens principais |
+| `ocorrencias_validacao.csv` | cada erro ou alerta com ano, IES, curso e descrição |
+
+Não é mais gerado um relatório Markdown automático. Este documento concentra a interpretação; os CSVs guardam o resultado executado.
+
+### O que é verificado
+
+São erros bloqueantes:
+
+```text
+duplicata na chave ano + IES + curso da planilha principal
+campo obrigatório vazio
+ano fora de 2009-2024
+curso fora do recorte CINE/OCDE
+métrica quantitativa negativa
+linha geográfica duplicada
+curso presente em apenas uma das planilhas
+coluna individual, sensível ou indicador metodologicamente removido
+ABI identificado no nome do curso
+total da principal diferente da soma da expandida
+vagas/inscritos EaD fora da dimensão nacional
+indicadores acadêmicos EaD na dimensão nacional
+```
+
+São alertas:
+
+```text
+mesmo código de IES com nomes diferentes no mesmo ano
+mesmo código de curso com nomes diferentes no mesmo ano
+```
+
+`Erros: 0` e `Alertas: 0` significam que a estrutura produzida pela pipeline
+está íntegra. Não significam que todo valor declarado pela fonte foi confirmado.
+Nome e rótulo diferentes, valores repetidos e distribuição territorial atípica
+são tratados separadamente no
+[curadoria](02_curadoria.md).
+
+### O que aconteceu com os 2.483 alertas antigos
+
+Os alertas anteriores não representavam 2.483 erros de dados.
+
+#### Razão desvinculados/matrículas
+
+Havia 2.482 linhas com `QT_SIT_DESVINCULADO / QT_MAT > 1`. Isso acontece porque:
+
+```text
+QT_SIT_DESVINCULADO = fluxo/situação observado no ano
+QT_MAT = estoque de matrículas usado como denominador
+```
+
+As grandezas não formam automaticamente uma taxa de evasão da mesma coorte. Em vez de alterar os valores originais, o indicador derivado foi removido das planilhas oficiais. Os campos `QT_SIT_DESVINCULADO` e `QT_MAT` continuam disponíveis separadamente.
+
+#### Sigla de IES ausente
+
+Existem 3.942 linhas sem `SG_IES`. Isso não impede a identificação da instituição porque `CO_IES` e `NO_IES` estão preenchidos. A sigla é opcional e agora aparece no resumo como informação, não como alerta.
+
+### Resultado esperado
+
+Após essas decisões, uma base íntegra deve apresentar:
+
+```text
+Erros: 0
+Alertas: 0
+```
+
+Além disso:
+
+```text
+43.477 chaves distintas na planilha principal
+315.410 linhas territoriais na planilha expandida
+2009 a 2024 presentes
+nenhuma linha fora do recorte oficial
+nenhuma coluna individual de aluno ou docente
+```
+
+Se surgirem ocorrências futuras, elas devem ser analisadas em `ocorrencias_validacao.csv`. O script encerra com erro quando encontra qualquer problema bloqueante.
+
+## Reproduzir
+
+### Arquivos de entrada
+
+Os arquivos originais ficam em:
+
+```text
+data/raw/ANO/dados/
+data/raw/ANO/referencia/
+```
+
+`dados/` contém cursos, IES, arquivos de aluno e tabelas auxiliares usadas pela pipeline. `referencia/` contém dicionários, leia-me, notas informativas e filtros do INEP.
+
+Os dados brutos não são versionados: a pasta local tem aproximadamente 11 GB e contém arquivos individuais de 2 a 3 GB.
+
+### Baixar os dados brutos
+
+Se os arquivos brutos não estiverem disponíveis localmente, baixar do Drive compartilhado do projeto:
+
+```bash
+.venv/bin/python scripts/baixar_dados_drive.py
+```
+
+Opções úteis:
+
+```bash
+.venv/bin/python scripts/baixar_dados_drive.py --listar
+.venv/bin/python scripts/baixar_dados_drive.py --ano 2022 2024
+.venv/bin/python scripts/baixar_dados_drive.py --forcar
+```
+
+O script organiza cada ano em `data/raw/ANO/dados/` e `data/raw/ANO/referencia/`, preservando CSVs de dados e materiais de referência úteis. Questionários e arquivos auxiliares sem uso direto são descartados durante essa organização.
+
+### Ambiente
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Gerar tudo
+
+Na raiz do repositório:
+
+```bash
+.venv/bin/python scripts/executar_pipeline.py
+```
+
+O comando executa as três etapas em sequência:
+
+| Etapa | Passos |
+| --- | --- |
+| 1. Recorte | leitura e padronização dos arquivos de curso e IES; recorte CINE/OCDE; camada comparável por ano + IES + curso; integração dos arquivos de aluno de 2017-2019; geração das planilhas oficiais; validação estrutural |
+| 2. Curadoria | geração dos extratos de curadoria; vistoria de conteúdo, sequências territoriais e conferência de casos selecionados no bruto |
+| 3. Manual de uso | camada de análise: flags, regras de uso por análise e tabelas prontas para o Power BI |
+
+Cada etapa pode ser executada isoladamente (`scripts/validar_planilhas_oficiais.py`,
+`scripts/gerar_extratos_curadoria.py`, `scripts/vistoriar_conteudo.py`,
+`scripts/gerar_camada_analise.py`). A camada de análise só lê as planilhas oficiais e
+os extratos da curadoria. Os intermediários ficam temporariamente em `data/processed/.pipeline/` e são removidos ao término da execução, inclusive em caso de falha. O comando completo reconstrói as planilhas oficiais; os comandos isolados das etapas 2 e 3 apenas as leem e recriam seus próprios CSVs, sobrescrevendo edições manuais feitas neles.
+
+### Saídas permanentes
+
+```text
+data/processed/oficial/planilha_oficial_computacao.csv
+data/processed/oficial/planilha_oficial_computacao_expandida.csv
+data/processed/oficial/dicionario_planilha_oficial.csv
+
+data/processed/validacao/resumo_validacao.csv
+data/processed/validacao/ocorrencias_validacao.csv
+data/processed/curadoria/*.csv
+data/processed/analise/*.csv
+```
+
+`config/*.csv` não é saída: são as decisões da etapa 3, editadas à mão e versionadas.
+
+### Abrir no Data Wrangler ou Pandas
+
+Copiar e executar:
+
+```python
+from pathlib import Path
+import pandas as pd
+
+arquivo = (
+    Path.cwd()
+    / "data"
+    / "processed"
+    / "oficial"
+    / "planilha_oficial_computacao.csv"
+)
+
+df = pd.read_csv(
+    arquivo,
+    sep=";",
+    encoding="utf-8-sig",
+    dtype=str,
+    low_memory=False,
+)
+```
+
+Para abrir a expandida, trocar apenas o nome do arquivo.
+
+O `sep=";"` é necessário porque as planilhas usam ponto e vírgula. `dtype=str` evita que códigos de curso, IES ou classificação sejam convertidos automaticamente para números.
+
+Para analisar métricas:
+
+```python
+metricas = [
+    "QT_VG_TOTAL",
+    "QT_INSCRITO_TOTAL",
+    "QT_ING",
+    "QT_MAT",
+    "QT_CONC",
+    "QT_SIT_TRANCADA",
+    "QT_SIT_DESVINCULADO",
+    "QT_SIT_TRANSFERIDO",
+    "QT_SIT_FALECIDO",
+]
+
+df[metricas] = df[metricas].apply(pd.to_numeric, errors="coerce")
+```
+
+### Testes
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
