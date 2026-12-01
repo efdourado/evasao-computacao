@@ -15,3 +15,6 @@ data/processed/*
 
 .ipynb_checkpoints/
 .DS_Store
+
+!data/processed/perfil/
+!data/processed/perfil/*.csv
