@@ -92,7 +92,7 @@ INGRESSO = {
 }
 OUTRAS = [
     "TP_SITUACAO", "TP_NIVEL_ACADEMICO", "TP_SEXO", "TP_COR_RACA", "NU_IDADE",
-    "TP_NACIONALIDADE", "TP_TURNO", "TP_ESCOLA_CONCLUSAO_ENS_MEDIO",
+    "TP_NACIONALIDADE", "TP_DEFICIENCIA", "TP_TURNO", "TP_ESCOLA_CONCLUSAO_ENS_MEDIO",
     "IN_MATRICULA", "IN_CONCLUINTE", "IN_INGRESSO_TOTAL", "NU_ANO_INGRESSO",
     "IN_FIN_REEMB_ESTADUAL", "IN_FIN_REEMB_MUNICIPAL", "IN_FIN_REEMB_PROG_IES",
     "IN_FIN_REEMB_ENT_EXTERNA", "IN_FIN_REEMB_OUTRA",
@@ -153,6 +153,8 @@ def categorias(bloco, tem):
     for col, suf in INDICADORES.items():
         if tem(col):
             c[suf] = sim(bloco, col)
+    if not tem("IN_DEFICIENCIA") and tem("TP_DEFICIENCIA"):  # 2017: 1 sim, 0 nao, 9 nao informado
+        c["DEFICIENTE"] = sim(bloco, "TP_DEFICIENCIA")
     reemb = [x for x in ["IN_FIN_REEMB_FIES", "IN_FIN_REEMB_ESTADUAL", "IN_FIN_REEMB_MUNICIPAL",
                          "IN_FIN_REEMB_PROG_IES", "IN_FIN_REEMB_ENT_EXTERNA", "IN_FIN_REEMB_OUTRA"] if tem(x)]
     nreemb = [x for x in ["IN_FIN_NAOREEMB_PROUNI_INTEGR", "IN_FIN_NAOREEMB_PROUNI_PARCIAL",
