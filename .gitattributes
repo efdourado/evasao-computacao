@@ -1,2 +1,5 @@
 data/processed/oficial/planilha_oficial_computacao.csv -diff
 data/processed/oficial/planilha_oficial_computacao_expandida.csv -diff
+
+data/processed/perfil/perfil_cursos.csv -diff
+data/processed/perfil/situacao_por_grupo.csv -diff
