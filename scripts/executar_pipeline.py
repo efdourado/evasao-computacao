@@ -18,6 +18,8 @@ ETAPAS = [
     "vistoriar_conteudo.py",
     "gerar_camada_analise.py",
     "gerar_transparencia.py",
+    "gerar_perfil.py",
+    "gerar_perfil_alunos.py",
 ]
 
 
