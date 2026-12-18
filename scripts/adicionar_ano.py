@@ -19,6 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baixar_dados_drive  # noqa: E402
+import converter_tabelas_agregadas  # noqa: E402
 from anos import ROOT, registrar_ano  # noqa: E402
 from consolidar_cursos import COLUNAS_CURSOS_LEITURA, colunas_csv  # noqa: E402
 from verificar_novo_ano import ESQUEMA, RAW, imprimir, localizar, verificar  # noqa: E402
@@ -72,6 +73,11 @@ def main(argv=None):
         print(f"[1] Organizando {args.zip_} em data/raw/{ano}")
         dados, referencia = organizar_zip(ano, args.zip_, forcar=args.forcar)
         print(f"    {dados} arquivos de dados e {referencia} de referencia")
+    if localizar(RAW, ano, [f"MICRODADOS_CADASTRO_CURSOS_{ano}.CSV"]) is None and \
+            localizar(RAW, ano, [f"ces{ano}_microdados_tabela_aluno.csv"]) is not None:
+        print(f"[1b] {ano} veio no layout de tabelas agregadas (a partir de 2025); convertendo para o layout do cadastro")
+        if not converter_tabelas_agregadas.converter(ano, RAW, forcar=args.forcar):
+            return 1
     print(f"[2] Checagem previa de {ano}")
     if imprimir(verificar(ano)):
         print("\nParado: corrija os erros acima. Nada foi registrado nem alterado.")

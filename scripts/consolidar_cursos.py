@@ -62,6 +62,7 @@ MAPA_GRAU = {
 MAPA_MODALIDADE = {
     "1": "Presencial",
     "2": "EaD",
+    "3": "Semipresencial",  # formato criado pelo Decreto 12.456/2025; existe a partir de 2025
 }
 
 MAPA_CATEGORIA = {

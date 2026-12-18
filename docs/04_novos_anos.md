@@ -28,6 +28,35 @@ O comando faz, nesta ordem:
 4. roda o pipeline completo, que refaz recorte, validação, curadoria, flags e explicações;
 5. mostra a linha do ano na tabela de continuidade e a lista do que revisar.
 
+### O layout novo do INEP (a partir de 2025)
+
+Na edição de 2025 o INEP deixou de publicar `MICRODADOS_CADASTRO_CURSOS` e passou a publicar
+sete tabelas (`ces2025_microdados_tabela_aluno.csv`, `_curso`, `_ies`, `_local_oferta`,
+`_docente`, `_biblioteca`, `_laboratorio`), em UTF-8. Quando o comando encontra esse layout,
+ele roda antes `scripts/converter_tabelas_agregadas.py`, que monta um
+`MICRODADOS_CADASTRO_CURSOS_<ano>.CSV` igual ao dos anos anteriores. O resto do pipeline não muda.
+
+O que a conversão faz, e por quê:
+
+- **Três níveis na tabela de alunos.** `TP_NIVEL_AGREGACAO` vale 1 (instituição), 2 (curso) e
+  3 (local de oferta), e cada nível soma o total do Brasil. A conversão usa o nível 3 para as
+  linhas por município (como as linhas de polo do layout antigo) e confere que ele fecha com o
+  nível 2, curso a curso.
+- **Supressão no nível 3.** O INEP troca por traço os valores de até 3 alunos no nível de local
+  de oferta. Ingressantes, matrículas, concluintes e situação vêm completos; as aberturas do
+  perfil (sexo, cor, idade, cotas…) não. Por isso o perfil vem do nível 2.
+- **Vagas e inscritos** vêm da tabela de curso. No presencial vão na linha do curso; no EaD e no
+  semipresencial, numa linha nível Brasil (`TP_DIMENSAO` 3), como no layout antigo.
+- **Nomes do perfil.** `_PCD` vira `_DEFICIENTE`, `_RVOUTRA` vira `_RVOUTROS`, o integral volta a
+  somar no diurno (até 2024 era assim) e os financiamentos estaduais, municipais, da instituição
+  e de entidades externas viram `_FINANC_REEMB_OUTROS` e `_FINANC_NREEMB_OUTROS`.
+- **Semipresencial.** `TP_MODALIDADE_ENSINO` = 3 é o formato criado pelo Decreto 12.456/2025 e
+  aparece como "Semipresencial". Em 2025 são 18 cursos no recorte, quase todos de Engenharia
+  de Computação na rede privada.
+
+A conversão para se os totais de ingressantes, matrículas, concluintes, vagas e inscritos não
+baterem com os do INEP; nesse caso nada é gravado.
+
 ## O que é automático e o que é manual
 
 | Passo | Quem faz | Como |
