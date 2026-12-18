@@ -54,7 +54,9 @@ Proximos passos (manuais, nesta ordem):
   3. Revise os achados novos de {ano} em data/processed/curadoria/ e em analise/ocorrencias.csv.
      Casos "revisar em nova rodada" no extrato 01 precisam de decisao (config/curadoria_nome_rotulo.csv).
   4. Se surgiu um tipo novo de achado, registre uma decisao em docs/03_manual_de_uso.md.
-  5. Atualize os numeros de fotografia dos documentos e faca o commit.
+  5. Revise os alertas de comparabilidade do perfil em data/processed/perfil/comparabilidade.csv.
+     O que nao se compara com os anos anteriores entra em config/perfil_nao_comparavel.csv.
+  6. Atualize os numeros de fotografia dos documentos e faca o commit.
 """
 
 

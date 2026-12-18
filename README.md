@@ -5,7 +5,7 @@ instituições, distribuição territorial e indicadores acadêmicos. O produto 
 painel no Power BI, acompanhado do registro do que pode e do que não pode ser afirmado com
 esses dados, de um jeito que a própria instituição consiga entender.
 
-A fonte é o **Censo da Educação Superior do INEP**, de **2009 a 2024**. Não há extração própria
+A fonte é o **Censo da Educação Superior do INEP**, de **2009 a 2025**. Não há extração própria
 do cadastro e-MEC nem cruzamento independente com tabelas do IBGE no processamento documentado.
 O projeto foi feito para **receber os próximos anos do Censo**, não é uma fotografia fixa.
 
