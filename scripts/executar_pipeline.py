@@ -20,6 +20,7 @@ ETAPAS = [
     "gerar_transparencia.py",
     "gerar_perfil.py",
     "gerar_perfil_alunos.py",
+    "gerar_docentes.py",
 ]
 
 

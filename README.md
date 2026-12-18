@@ -86,6 +86,16 @@ acrescenta Engenharia de Computação. O tratamento de ABI e a aproximação OCD
 | [cobertura_uso.csv](data/processed/analise/cobertura_uso.csv) | quanto cada análise usa e deixa de fora |
 | dim_flag, dim_uso, matriz_flag_uso | catálogo de flags e análises, com os avisos de cada gráfico |
 
+**Docentes por curso**, em `data/processed/docentes/`, só a partir de 2025:
+
+| Arquivo | Finalidade |
+| --- | --- |
+| [docentes_curso.csv](data/processed/docentes/docentes_curso.csv) | docentes de cada curso e ano, por titulação e regime de trabalho |
+| [conferencia.csv](data/processed/docentes/conferencia.csv) | totais por ano |
+
+Cada professor conta uma vez em cada curso em que dá aula. Somar os cursos dá o número de
+**vínculos**, não de pessoas. Detalhes na [etapa 4](docs/04_novos_anos.md#docentes-por-curso-a-partir-de-2025).
+
 As decisões ficam em [`config/`](config/), editáveis à mão e versionadas. Os brutos ficam em
 `data/raw/` e não são versionados, por ocuparem cerca de 11 GB.
 

@@ -104,6 +104,23 @@ outro. O que já está no config aparece como "já documentado". O `STATUS` `his
 antigos, de 2010 a 2015, entre `ANO_INICIAL` e `ANO_FINAL`; fora desse intervalo a coluna volta a
 alertar. `ANO_FINAL` vazio quer dizer que a marca segue valendo.
 
+#### Docentes por curso a partir de 2025
+
+Até 2024 o INEP só publicava os docentes por instituição, sem ligação com o curso. A tabela de
+docentes de 2025 traz o nível de curso (`TP_NIVEL_AGREGACAO` = 2), então esta série começa em 2025 e
+não tem anos anteriores para comparar.
+
+`scripts/gerar_docentes.py` grava `docentes_curso.csv` e `conferencia.csv` em
+`data/processed/docentes/`. Em 2025 são 3.851 cursos com docentes, dos 3.925 do recorte, e 71.461
+vínculos.
+
+- **São vínculos, não pessoas.** Cada professor conta uma vez por curso. Quem dá aula em três cursos
+  aparece três vezes na soma, então ela não diz quantos professores existem.
+- **Use titulação e regime de trabalho.** As duas aberturas vêm completas e somam o total de cada
+  curso. Se não somarem, o script para e não grava nada.
+- **Cuidado com as outras aberturas.** Em sexo, idade, cor ou raça, nacionalidade e deficiência o INEP
+  troca por traço as contagens de até 3 docentes. No arquivo elas ficam vazias: vazio não é zero.
+
 ## O que é automático e o que é manual
 
 | Passo | Quem faz | Como |
