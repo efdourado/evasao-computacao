@@ -54,6 +54,8 @@ METRICAS_LOCAIS = {
 CURSO_METRICAS = {"QT_VAGA_TOTAL": "QT_VG_TOTAL", "QT_INSCRITO_TOTAL": "QT_INSCRITO_TOTAL",
                   "QT_VAGA_NOVA": "QT_VG_NOVA", "QT_VAGA_REMANESC": "QT_VG_REMANESC",
                   "QT_VAGA_PROG_ESPECIAL": "QT_VG_PROG_ESPECIAL"}
+# origens que o layout antigo juntava em FINANC_REEMB_OUTROS e FINANC_NREEMB_OUTROS
+FINANC_OUTROS = ["ESTADUAL", "MUNICIPAL", "ENT_EXTERNA"]
 
 
 def achar(pasta, sufixo):
@@ -84,14 +86,19 @@ def perfil_layout_antigo(n2):
             ren[c] = c[:-4] + "_DEFICIENTE"
         elif c.endswith("_RVOUTRA"):
             ren[c] = c[:-8] + "_RVOUTROS"
+        elif c.endswith("_FIN_REEMB_PROG_IES"):  # nomes antigos conforme o dicionário de 2025
+            ren[c] = c.replace("_FIN_REEMB_PROG_IES", "_RPFIES")
+        elif c.endswith("_FIN_NAOREEMB_PROG_IES"):
+            ren[c] = c.replace("_FIN_NAOREEMB_PROG_IES", "_NRPFIES")
     p = p.rename(columns=ren).copy()
     for e in ["ING", "MAT", "CONC"]:
         # até 2024 o diurno incluía o integral; em 2025 o INEP separou os dois
         d, i = f"QT_{e}_DIURNO", f"QT_{e}_INTEGRAL"
         if d in p and i in p:
             p[d] = p[d].add(p[i], fill_value=0).where(p[d].notna() | p[i].notna())
-        reemb = [c for c in p if c.startswith(f"QT_{e}_FIN_REEMB_")]
-        nreemb = [c for c in p if c.startswith(f"QT_{e}_FIN_NAOREEMB_")]
+        # "outros" não inclui o programa da própria IES, que tem coluna própria (RPFIES e NRPFIES)
+        reemb = [c for c in (f"QT_{e}_FIN_REEMB_{o}" for o in FINANC_OUTROS) if c in p]
+        nreemb = [c for c in (f"QT_{e}_FIN_NAOREEMB_{o}" for o in FINANC_OUTROS) if c in p]
         novas = {}
         if reemb:
             novas[f"QT_{e}_FINANC_REEMB_OUTROS"] = p[reemb].sum(axis=1, min_count=1)

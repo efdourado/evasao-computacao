@@ -56,3 +56,19 @@ def test_converte_niveis_e_fecha_totais(tmp_path):
     assert float(pres.QT_MAT_DIURNO) == 5                         # diurno volta a incluir o integral
     ies = pd.read_csv(pasta / "MICRODADOS_CADASTRO_IES_2025.CSV", sep=";", encoding="latin1", dtype=str)
     assert ies.NO_IES.iloc[0] == "Universidade Ç"
+
+
+def test_financiamento_da_ies_volta_ao_nome_antigo_e_sai_de_outros():
+    for e in ["ING", "MAT", "CONC"]:
+        n2 = pd.DataFrame([{
+            "CO_CURSO": "10", f"QT_{e}_FINANC_REEMB": "116", f"QT_{e}_FIES": "1", f"QT_{e}_FIN_REEMB_ESTADUAL": "2",
+            f"QT_{e}_FIN_REEMB_MUNICIPAL": "3", f"QT_{e}_FIN_REEMB_ENT_EXTERNA": "10", f"QT_{e}_FIN_REEMB_PROG_IES": "100",
+            f"QT_{e}_FINANC_NREEMB": "1.037", f"QT_{e}_PROUNII": "4", f"QT_{e}_PROUNIP": "3", f"QT_{e}_FIN_NAOREEMB_ESTADUAL": "5",
+            f"QT_{e}_FIN_NAOREEMB_MUNICIPAL": "-", f"QT_{e}_FIN_NAOREEMB_ENT_EXTERNA": "25", f"QT_{e}_FIN_NAOREEMB_PROG_IES": "1.000"}])
+        p = conv.perfil_layout_antigo(n2).iloc[0]
+        assert p[f"QT_{e}_RPFIES"] == 100 and p[f"QT_{e}_NRPFIES"] == 1000
+        assert p[f"QT_{e}_FINANC_REEMB_OUTROS"] == 15 and p[f"QT_{e}_FINANC_NREEMB_OUTROS"] == 30
+        assert not [c for c in p.index if c.endswith("_PROG_IES")]
+        # as partes fecham com o total, como no layout antigo
+        assert p[f"QT_{e}_FINANC_REEMB"] == sum(p[f"QT_{e}_{s}"] for s in ["FIES", "RPFIES", "FINANC_REEMB_OUTROS"])
+        assert p[f"QT_{e}_FINANC_NREEMB"] == sum(p[f"QT_{e}_{s}"] for s in ["PROUNII", "PROUNIP", "NRPFIES", "FINANC_NREEMB_OUTROS"])

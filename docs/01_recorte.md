@@ -20,7 +20,7 @@ As fontes efetivamente processadas são os arquivos do Censo e suas tabelas
 auxiliares. Uma extração própria do cadastro e-MEC ou um cruzamento independente
 com tabelas do IBGE não integra o processamento documentado nesta versão.
 
-A planilha oficial atual cobre **2009 a 2024**. O resultado principal possui uma linha por:
+A planilha oficial atual cobre **2009 a 2025**. O resultado principal possui uma linha por:
 
 ```text
 NU_ANO_CENSO + CO_IES + CO_CURSO

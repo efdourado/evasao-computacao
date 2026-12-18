@@ -345146,27 +345146,27 @@
 2025|481|1518471;2025;481;1518471;1;Presencial;1;Presencial no Brasil;35;SP;3518800;Guarulhos;155.0;143.0;133.0;214.0;28.0;7.0;65.0;0.0;0.0;3;Alerta;VAGAS_IES_ANO_SUSPEITO;Instituição repetiu vagas em vários cursos neste ano;0;1;1
 2025|664|1518475;2025;664;1518475;1;Presencial;1;Presencial no Brasil;32;ES;3205200;Vila Velha;80.0;190.0;36.0;130.0;8.0;27.0;6.0;5.0;0.0;0;Sem observações;;;0;1;1
 2025|20478|1518494;2025;20478;1518494;1;Presencial;1;Presencial no Brasil;35;SP;3547304;Santana de Parnaíba;87.0;249.0;14.0;81.0;23.0;1.0;69.0;0.0;0.0;0;Sem observações;;;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;29;BA;2931350;Teixeira de Freitas;;;0.0;1.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;31;MG;3139409;Manhuaçu;;;1.0;1.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3200102;Afonso Cláudio;;;2.0;1.0;0.0;1.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3200409;Anchieta;;;2.0;2.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3200607;Aracruz;;;2.0;3.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3201209;Cachoeiro de Itapemirim;;;0.0;1.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3201308;Cariacica;;;3.0;3.0;0.0;0.0;4.0;2.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3201506;Colatina;;;0.0;1.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3202405;Guarapari;;;4.0;4.0;0.0;0.0;4.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3202702;Itaguaçu;;;0.0;0.0;0.0;0.0;1.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;0
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203205;Linhares;;;1.0;1.0;0.0;1.0;1.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203320;Marataízes;;;1.0;2.0;1.0;1.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203403;Mimoso do Sul;;;0.0;0.0;0.0;0.0;1.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;0
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203700;Muniz Freire;;;1.0;1.0;0.0;0.0;0.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3204559;Santa Maria de Jetibá;;;0.0;1.0;1.0;0.0;1.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205002;Serra;;;6.0;10.0;1.0;2.0;5.0;1.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3204906;São Mateus;;;0.0;0.0;0.0;0.0;2.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;0
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205101;Viana;;;2.0;2.0;0.0;1.0;1.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205200;Vila Velha;;;31.0;62.0;9.0;19.0;25.0;2.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205309;Vitória;;;11.0;17.0;1.0;5.0;5.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
-2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;35;SP;3550308;São Paulo;;;1.0;1.0;0.0;0.0;2.0;0.0;0.0;2;Atenção;NOME_ROTULO_DIVERGENTE;Nome do curso diferente da classificação do INEP;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;29;BA;2931350;Teixeira de Freitas;;;0.0;1.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;31;MG;3139409;Manhuaçu;;;1.0;1.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3200102;Afonso Cláudio;;;2.0;1.0;0.0;1.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3200409;Anchieta;;;2.0;2.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3200607;Aracruz;;;2.0;3.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3201209;Cachoeiro de Itapemirim;;;0.0;1.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3201308;Cariacica;;;3.0;3.0;0.0;0.0;4.0;2.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3201506;Colatina;;;0.0;1.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3202405;Guarapari;;;4.0;4.0;0.0;0.0;4.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3202702;Itaguaçu;;;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0;Sem observações;;;0;1;0
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203205;Linhares;;;1.0;1.0;0.0;1.0;1.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203320;Marataízes;;;1.0;2.0;1.0;1.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203403;Mimoso do Sul;;;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0;Sem observações;;;0;1;0
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3203700;Muniz Freire;;;1.0;1.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3204559;Santa Maria de Jetibá;;;0.0;1.0;1.0;0.0;1.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205002;Serra;;;6.0;10.0;1.0;2.0;5.0;1.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3204906;São Mateus;;;0.0;0.0;0.0;0.0;2.0;0.0;0.0;0;Sem observações;;;0;1;0
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205101;Viana;;;2.0;2.0;0.0;1.0;1.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205200;Vila Velha;;;31.0;62.0;9.0;19.0;25.0;2.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;32;ES;3205309;Vitória;;;11.0;17.0;1.0;5.0;5.0;0.0;0.0;0;Sem observações;;;0;1;1
+2025|664|1518570;2025;664;1518570;2;EaD;2;EaD no Brasil;35;SP;3550308;São Paulo;;;1.0;1.0;0.0;0.0;2.0;0.0;0.0;0;Sem observações;;;0;1;1
 2025|1809|1518660;2025;1809;1518660;1;Presencial;1;Presencial no Brasil;26;PE;2606804;Igarassu;81.0;772.0;76.0;208.0;11.0;45.0;39.0;1.0;0.0;0;Sem observações;;;0;1;1
 2025|1042|1519064;2025;1042;1519064;2;EaD;2;EaD no Brasil;31;MG;3106200;Belo Horizonte;;;3.0;4.0;0.0;0.0;0.0;0.0;0.0;0;Sem observações;;;0;1;1
 2025|1042|1519064;2025;1042;1519064;2;EaD;2;EaD no Brasil;31;MG;3170206;Uberlândia;;;1.0;1.0;0.0;0.0;1.0;0.0;0.0;0;Sem observações;;;0;1;1
