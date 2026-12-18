@@ -42,13 +42,14 @@ class Registro(unittest.TestCase):
         self.assertEqual(
             CONSOLIDAR.ANOS_CADASTRO_CINE,
             ["2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016",
-             "2020", "2021", "2022", "2023", "2024"])
+             "2020", "2021", "2022", "2023", "2024", "2025"])
 
     def test_registrar_ano_novo_e_idempotente(self):
-        self.assertTrue(ANOS.registrar_ano("2025", self.arquivo))
-        self.assertFalse(ANOS.registrar_ano("2025", self.arquivo))
-        self.assertEqual(ANOS.ano_de_referencia(self.arquivo), "2025")
-        self.assertIn("2025", ANOS.anos_cadastro_cursos(self.arquivo))
+        novo = str(int(ANOS.anos_todos(self.arquivo)[-1]) + 1)  # o ano seguinte ao último registrado
+        self.assertTrue(ANOS.registrar_ano(novo, self.arquivo))
+        self.assertFalse(ANOS.registrar_ano(novo, self.arquivo))
+        self.assertEqual(ANOS.ano_de_referencia(self.arquivo), novo)
+        self.assertIn(novo, ANOS.anos_cadastro_cursos(self.arquivo))
 
     def test_modelo_errado_para_ano_antigo_e_recusado(self):
         df = pd.read_csv(self.arquivo, sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False)

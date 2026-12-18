@@ -9,6 +9,8 @@ Saidas em data/processed/perfil/:
   perfil_cursos.csv   uma linha por curso-ano (CH_CURSO_ANO) com todas as colunas
   colunas_por_ano.csv quais colunas existem em cada ano (vazio = INEP nao publicou)
   conferencia.csv     totais por ano: planilha oficial x arquivo bruto
+  comparabilidade.csv colunas e anos que nao se comparam com a serie: os de
+                      config/perfil_nao_comparavel.csv e os alertas da checagem
 
 Uso:  python scripts/gerar_perfil.py
 Rode depois do pipeline (precisa de data/processed/oficial/planilha_oficial_computacao.csv).
@@ -25,10 +27,24 @@ from consolidar_cursos import detectar_delimitador, encontrar_arquivo  # noqa: E
 ROOT = Path(__file__).resolve().parents[1]
 OFICIAL = ROOT / "data" / "processed" / "oficial" / "planilha_oficial_computacao.csv"
 SAIDA = ROOT / "data" / "processed" / "perfil"
+NAO_COMPARAVEL = ROOT / "config" / "perfil_nao_comparavel.csv"
 
 CHAVE = ["NU_ANO_CENSO", "CO_IES", "CO_CURSO"]
 TOTAIS = ["QT_ING", "QT_MAT", "QT_CONC"]
 TAMANHO_BLOCO = 200_000
+
+# limites da checagem de comparabilidade, em % do total da etapa
+LIMITE_COLUNA = 100
+LIMITE_FORMAS = 105
+LIMITE_SALTO = 10
+# VG_NOVA, VG_REMANESC e VG_PROG_ESPECIAL ficam fora: repartem os mesmos alunos por tipo de vaga
+FORMAS_INGRESSO = [
+    "VESTIBULAR", "ENEM", "AVALIACAO_SERIADA", "SELECAO_SIMPLIFICA", "EGR", "OUTRO_TIPO_SELECAO",
+    "OUTRA_FORMA", "TRANSF_EXOFFICIO", "DECISAO_JUDICIAL", "CONVENIO_PECG",
+]
+SOMA_FORMAS = "FORMAS_INGRESSO_SOMADAS"  # nome usado em COLUNA no alerta da soma
+STATUS_CONFIG = {"nao_comparavel": "ja documentado", "historico": "ja documentado (historico)"}
+COLUNAS_COMPARABILIDADE = ["NU_ANO_CENSO", "COLUNA", "STATUS", "MOTIVO"]
 
 
 def nomes_arquivo_cursos(ano):
@@ -110,13 +126,93 @@ def ler_ano(ano, chaves_ano):
     dados = pd.concat(partes, ignore_index=True)
     qt = [c for c in medidas if c.startswith("QT_")]
     ind = [c for c in medidas if c.startswith("IN_")]
-    agregado = dados.groupby("CH_CURSO_ANO").agg(
-        {**{c: lambda s: s.sum(min_count=1) for c in qt}, **{c: "max" for c in ind}}
-    )
-    agregado.insert(0, "NU_ANO_CENSO", ano)
-    agregado.insert(1, "DS_ARQUIVO_FONTE", arquivo.name)
+    grupos = dados.groupby("CH_CURSO_ANO")
+    somas, maximos = grupos[qt].sum(min_count=1), grupos[ind].max()
+    origem = pd.DataFrame({"NU_ANO_CENSO": ano, "DS_ARQUIVO_FONTE": arquivo.name}, index=somas.index)
+    agregado = pd.concat([origem, somas, maximos], axis=1).copy()  # junta os blocos soltos
     print(f"[{ano}] {arquivo.name}: {len(agregado)} cursos, {len(medidas)} colunas")
     return agregado.reset_index(), (arquivo.name, cabecalho)
+
+
+def carregar_nao_comparavel(caminho=NAO_COMPARAVEL):
+    config = pd.read_csv(caminho, sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    estranhos = set(config["STATUS"]) - set(STATUS_CONFIG)
+    if estranhos:
+        raise ValueError(f"{Path(caminho).name}: STATUS desconhecido {sorted(estranhos)}")
+    return config
+
+
+def totais_por_ano(base):
+    """Soma do Brasil por ano (indice inteiro) dos totais e das colunas de perfil de cada etapa."""
+    prefixos = tuple(f"{t}_" for t in TOTAIS)
+    colunas = [c for c in base.columns if c in TOTAIS or c.startswith(prefixos)]
+    return base[colunas].groupby(base["NU_ANO_CENSO"].astype(int)).sum(min_count=1)
+
+
+def marcar_nao_comparaveis(totais, config):
+    """Uma linha para cada coluna e ano cobertos pelo config que tem dado naquele ano."""
+    linhas = []
+    for r in config.itertuples(index=False):
+        for coluna in (f"{t}_{r.SUFIXO}" for t in TOTAIS):
+            if coluna not in totais:
+                continue
+            for ano in totais.index[totais[coluna].notna()]:
+                if int(r.ANO_INICIAL) <= ano <= int(r.ANO_FINAL or ano):  # ANO_FINAL vazio = segue valendo
+                    linhas.append((ano, coluna, r.STATUS, r.MOTIVO))
+    return pd.DataFrame(linhas, columns=COLUNAS_COMPARABILIDADE)
+
+
+def pct(valor):
+    return f"{valor:.1f}".replace(".", ",") + "%"
+
+
+def checar_comparabilidade(totais, marcados):
+    """Procura quebras de serie no total de cada ano. Devolve (alertas, ja documentados).
+    O documentado leva o STATUS do config; o resto, "alerta"."""
+    documentado = dict(zip(zip(marcados["NU_ANO_CENSO"], marcados["COLUNA"]), marcados["STATUS"]))
+    novos, conhecidos = [], []
+
+    def registrar(ano, coluna, motivo, status):
+        (conhecidos if status else novos).append((ano, coluna, status or "alerta", motivo))
+
+    for total in TOTAIS:
+        if total not in totais:
+            continue
+        partes = totais[[c for c in totais if c.startswith(f"{total}_")]].div(totais[total], axis=0) * 100
+        for ano in partes.index:
+            for coluna, parte in partes.loc[ano].dropna().items():
+                status = documentado.get((ano, coluna))
+                if parte > LIMITE_COLUNA:
+                    registrar(ano, coluna, f"{pct(parte)} de {total}, acima de {LIMITE_COLUNA}%.", status)
+                # so compara com o ano imediatamente anterior; sem dado nele, nao ha salto a medir
+                antes = partes[coluna].get(ano - 1)
+                if pd.notna(antes) and abs(parte - antes) > LIMITE_SALTO:
+                    registrar(ano, coluna, f"Passou de {pct(antes)} em {ano - 1} para {pct(parte)} de {total}, "
+                                           f"mudança maior que {LIMITE_SALTO} p.p.", status)
+
+    formas = [c for c in (f"QT_ING_{s}" for s in FORMAS_INGRESSO) if c in totais]
+    if formas and "QT_ING" in totais:
+        soma = totais[formas].sum(axis=1) / totais["QT_ING"] * 100
+        for ano in soma.index[soma > LIMITE_FORMAS]:
+            # a soma so esta documentada se todas as formas com dado no ano estiverem no config
+            status = {documentado.get((ano, c)) for c in formas if totais.at[ano, c] > 0}
+            registrar(ano, SOMA_FORMAS, f"As formas de ingresso somam {pct(soma[ano])} de QT_ING, acima de {LIMITE_FORMAS}%.",
+                      None if None in status else min(status, key=list(STATUS_CONFIG).index))
+    return tuple(pd.DataFrame(x, columns=COLUNAS_COMPARABILIDADE) for x in (novos, conhecidos))
+
+
+def gerar_comparabilidade(base, config):
+    """Imprime a checagem e devolve a tabela do comparabilidade.csv."""
+    totais = totais_por_ano(base)
+    marcados = marcar_nao_comparaveis(totais, config)
+    alertas, conhecidos = checar_comparabilidade(totais, marcados)
+    print("\nComparabilidade do perfil entre anos:")
+    for tabela in (conhecidos, alertas):
+        for r in tabela.itertuples(index=False):
+            print(f"  {STATUS_CONFIG.get(r.STATUS, 'ALERTA')}: [{r.NU_ANO_CENSO}] {r.COLUNA}: {r.MOTIVO}")
+    print(f"  alertas novos: {len(alertas)}; ja documentados: {len(conhecidos)}, em config/{NAO_COMPARAVEL.name}")
+    tabela = pd.concat([marcados, alertas], ignore_index=True)
+    return tabela.sort_values(["NU_ANO_CENSO", "STATUS", "COLUNA"], kind="stable", ignore_index=True)
 
 
 def main():
@@ -156,6 +252,9 @@ def main():
 
     print("\nConferencia (oficial x bruto):")
     print(conf.to_string(index=False))
+
+    comparabilidade = gerar_comparabilidade(base, carregar_nao_comparavel())
+    comparabilidade.to_csv(SAIDA / "comparabilidade.csv", sep=";", index=False, encoding="utf-8-sig")
     print(f"\nPronto: {len(base)} cursos-ano, {base.shape[1]} colunas em {SAIDA}")
 
 

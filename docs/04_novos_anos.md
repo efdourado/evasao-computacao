@@ -28,6 +28,82 @@ O comando faz, nesta ordem:
 4. roda o pipeline completo, que refaz recorte, validação, curadoria, flags e explicações;
 5. mostra a linha do ano na tabela de continuidade e a lista do que revisar.
 
+### O layout novo do INEP (a partir de 2025)
+
+Na edição de 2025 o INEP deixou de publicar `MICRODADOS_CADASTRO_CURSOS` e passou a publicar
+sete tabelas (`ces2025_microdados_tabela_aluno.csv`, `_curso`, `_ies`, `_local_oferta`,
+`_docente`, `_biblioteca`, `_laboratorio`), em UTF-8. Quando o comando encontra esse layout,
+ele roda antes `scripts/converter_tabelas_agregadas.py`, que monta um
+`MICRODADOS_CADASTRO_CURSOS_<ano>.CSV` igual ao dos anos anteriores. O resto do pipeline não muda.
+
+O que a conversão faz, e por quê:
+
+- **Três níveis na tabela de alunos.** `TP_NIVEL_AGREGACAO` vale 1 (instituição), 2 (curso) e
+  3 (local de oferta), e cada nível soma o total do Brasil. A conversão usa o nível 3 para as
+  linhas por município (como as linhas de polo do layout antigo) e confere que ele fecha com o
+  nível 2, curso a curso.
+- **Supressão no nível 3.** O INEP troca por traço os valores de até 3 alunos no nível de local
+  de oferta. Ingressantes, matrículas, concluintes e situação vêm completos; as aberturas do
+  perfil (sexo, cor, idade, cotas…) não. Por isso o perfil vem do nível 2.
+- **Vagas e inscritos** vêm da tabela de curso. No presencial vão na linha do curso; no EaD e no
+  semipresencial, numa linha nível Brasil (`TP_DIMENSAO` 3), como no layout antigo.
+- **Nomes do perfil.** `_PCD` vira `_DEFICIENTE`, `_RVOUTRA` vira `_RVOUTROS` e o integral volta a
+  somar no diurno (até 2024 era assim).
+- **Financiamentos.** O programa da própria instituição volta aos nomes antigos: `_FIN_REEMB_PROG_IES`
+  vira `_RPFIES` e `_FIN_NAOREEMB_PROG_IES` vira `_NRPFIES`. Os estaduais, municipais e de entidades
+  externas são somados em `_FINANC_REEMB_OUTROS` e `_FINANC_NREEMB_OUTROS`.
+- **Semipresencial.** `TP_MODALIDADE_ENSINO` = 3 é o formato criado pelo Decreto 12.456/2025 e
+  aparece como "Semipresencial". Em 2025 são 18 cursos no recorte, quase todos de Engenharia
+  de Computação na rede privada.
+
+A conversão para se os totais de ingressantes, matrículas, concluintes, vagas e inscritos não
+baterem com os do INEP; nesse caso nada é gravado.
+
+#### Comparabilidade do perfil em 2025
+
+Dois grupos de colunas do perfil não se comparam com 2009 a 2024. As porcentagens são do recorte
+de Computação no Brasil, sobre o total de cada etapa.
+
+**Forma de ingresso.** Em 2025 o INEP passou a contar mais de uma forma de ingresso por aluno. Só
+as três maiores somam cerca de 279% dos ingressantes.
+
+| Forma | 2024 | 2025 |
+| --- | --- | --- |
+| Vestibular | 64,0% | 189,2% |
+| Enem | 19,4% | 62,4% |
+| Seleção simplificada | 10,0% | 27,5% |
+
+**Bolsas e financiamento.** O total de alunos com algum financiamento caiu em 2025, e o de bolsas
+não reembolsáveis caiu junto:
+
+| Coluna | Etapa | 2024 | 2025 |
+| --- | --- | --- | --- |
+| Algum financiamento (`FINANC`) | ingressantes | 30,1% | 12,4% |
+| Algum financiamento (`FINANC`) | matrículas | 27,1% | 21,4% |
+| Não reembolsável (`FINANC_NREEMB`) | ingressantes | 29,7% | 11,9% |
+
+A queda está no dado do INEP e segue sem explicação nos documentos da edição. Ela se concentra nas
+bolsas da própria instituição (`NRPFIES`), que foram de 25,7% para 8,1% dos ingressantes.
+
+A primeira conversão de 2025 também mostrava um salto de "outra bolsa" (`FINANC_NREEMB_OUTROS`), de
+1,5% para 17,4% das matrículas. O erro era do nosso conversor, que somava ali as bolsas da própria
+instituição. Já foi corrigido: a coluna ficou em 1,5% e se compara com os anos anteriores.
+
+FIES e ProUni continuam estáveis e seguem comparáveis: na rede privada, o FIES é 0,5% das
+matrículas e o ProUni, cerca de 5%.
+
+Os dados ficam no arquivo `perfil_cursos.csv`, mas estão marcados em
+`config/perfil_nao_comparavel.csv` e em `data/processed/perfil/comparabilidade.csv`. O relatório em
+Power BI deixa esses itens sem dado a partir de 2025, e a lista dele precisa ser igual à do config
+(as linhas com `STATUS` igual a `nao_comparavel`).
+
+A cada execução, `scripts/gerar_perfil.py` procura casos novos e imprime um ALERTA, sem parar,
+quando uma coluna passa de 100% do total da etapa, quando as formas de ingresso somadas passam de
+105% dos ingressantes ou quando uma parte muda mais de 10 pontos percentuais de um ano para o
+outro. O que já está no config aparece como "já documentado". O `STATUS` `historico` marca os saltos
+antigos, de 2010 a 2015, entre `ANO_INICIAL` e `ANO_FINAL`; fora desse intervalo a coluna volta a
+alertar. `ANO_FINAL` vazio quer dizer que a marca segue valendo.
+
 ## O que é automático e o que é manual
 
 | Passo | Quem faz | Como |
@@ -143,6 +219,7 @@ tabelas regeneradas.
 | Data | Anos cobertos | Linhas na planilha principal | Observação |
 | --- | --- | --- | --- |
 | 2026-09-20 | 2009 a 2024 | 43.477 | Versão inicial com as quatro etapas |
+| 2026-12-18 | 2009 a 2025 | 47.402 | 2025 pelo layout novo do INEP (tabelas agregadas), convertido para o cadastro de cursos |
 
 ## O que esta etapa garante e o que não garante
 

@@ -1,0 +1,24 @@
+﻿SUFIXO;ANO_INICIAL;ANO_FINAL;STATUS;MOTIVO
+VESTIBULAR;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+ENEM;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+SELECAO_SIMPLIFICA;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+AVALIACAO_SERIADA;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+EGR;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+VG_REMANESC;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+VG_PROG_ESPECIAL;2025;;nao_comparavel;"Desde 2025 o INEP conta mais de uma forma de ingresso por aluno; não se compara com 2009-2024."
+TRANSF_EXOFFICIO;2025;;nao_comparavel;Forma de ingresso publicada pelo INEP só a partir de 2025, na contagem que aceita mais de uma forma por aluno.
+DECISAO_JUDICIAL;2025;;nao_comparavel;Forma de ingresso publicada pelo INEP só a partir de 2025, na contagem que aceita mais de uma forma por aluno.
+CONVENIO_PECG;2025;;nao_comparavel;Forma de ingresso publicada pelo INEP só a partir de 2025, na contagem que aceita mais de uma forma por aluno.
+FINANC;2025;;nao_comparavel;O total com financiamento ou bolsa caiu de 30,1% para 12,4% dos ingressantes em 2025, sem explicação nos documentos da edição.
+FINANC_NREEMB;2025;;nao_comparavel;Cai junto com FINANC, de 29,7% para 11,9% dos ingressantes em 2025, sem explicação nos documentos da edição.
+NRPFIES;2025;;nao_comparavel;"Bolsa da própria instituição, de 25,7% para 8,1% dos ingressantes em 2025; é a origem da queda de FINANC e FINANC_NREEMB, sem explicação nos documentos da edição."
+DIURNO;2010;2010;historico;"Coluna ainda não preenchida em 2009 nos dados do INEP; a série começa em 2010."
+NOTURNO;2010;2010;historico;"Coluna ainda não preenchida em 2009 nos dados do INEP; a série começa em 2010."
+PROCESCPUBLICA;2010;2010;historico;"Coluna ainda não preenchida em 2009 nos dados do INEP; a série começa em 2010."
+PROCESCPRIVADA;2010;2010;historico;"Coluna ainda não preenchida em 2009 nos dados do INEP; a série começa em 2010."
+PROCNAOINFORMADA;2010;2010;historico;"Coluna ainda não preenchida em 2009 nos dados do INEP; a série começa em 2010."
+PROCESCPUBLICA;2012;2014;historico;A escola de origem não informada diminuiu ano a ano entre 2012 e 2014, e os alunos passaram para pública ou privada.
+PROCNAOINFORMADA;2012;2014;historico;A escola de origem não informada diminuiu ano a ano entre 2012 e 2014, e os alunos passaram para pública ou privada.
+CORND;2014;2015;historico;A cor ou raça não declarada caiu com a melhora do preenchimento em 2014 e 2015.
+VG_NOVA;2014;2014;historico;"Coluna nula até 2013, segundo o dicionário do INEP; a série começa em 2014."
+OUTRA_FORMA;2014;2014;historico;Em 2014 o INEP passou a publicar em separado a seleção simplificada e as vagas remanescentes.
